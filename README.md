@@ -1,19 +1,20 @@
 # reverse-eng-site-skill
 
-Discover a website's undocumented API from live browser traffic, then replace UI automation with direct requests.
+Turn browser network traffic into a tested client for a website's undocumented API.
 
 ## Install
 
-You need GitHub access to this repository.
+Install globally with [skills](https://github.com/vercel-labs/skills):
 
 ```bash
-SKILLS_DIR="${CODEX_HOME:-$HOME/.codex}/skills"
-mkdir -p "$SKILLS_DIR"
-git clone git@github.com:hamelsmu/reverse-eng-site-skill.git \
-  "$SKILLS_DIR/reverse-eng-site-skill"
+npx skills add hamelsmu/reverse-eng-site-skill -g
 ```
 
-Restart Codex after installation.
+For a non-interactive Codex install:
+
+```bash
+npx skills add hamelsmu/reverse-eng-site-skill -g -a codex -y
+```
 
 ## Use
 
@@ -21,12 +22,14 @@ Restart Codex after installation.
 Use $reverse-eng-site-skill to discover and validate the internal API for <site>.
 ```
 
-Start with a browser session that is signed in to the target site and can capture network requests. The skill captures the request behind one UI action, replays it directly, validates the returned data, and packages a reusable client or site-specific skill.
+Start with a signed-in browser session that can capture network requests. The skill uses one UI action to find the request, then stops clicking and moves to direct HTTP. It checks the response against the site before packaging a reusable client or site-specific skill.
 
 ## HAR helper
 
+From the installed skill directory:
+
 ```bash
-python "${CODEX_HOME:-$HOME/.codex}/skills/reverse-eng-site-skill/scripts/har_candidates.py" capture.har
+python scripts/har_candidates.py capture.har
 ```
 
 Add `--show-params` to display non-sensitive query values. Authentication fields stay redacted.
