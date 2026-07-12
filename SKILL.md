@@ -7,8 +7,9 @@ description: "Reverse-engineer a website's undocumented internal API by instrume
 
 Follow one transition: **instrument, then replay**. Use the logged-in browser as
 an instrumented probe to establish state and provoke requests. As soon as the
-target request is captured, move execution to direct HTTP. Return to the browser
-only to provoke a specific missing request or refresh authentication.
+target request is captured, end UI navigation and move execution to direct HTTP.
+The browser may remain the authenticated transport for direct requests or
+refresh authentication, but later steps do not resume clicking through the site.
 
 ## 1. Define the operation
 
@@ -32,7 +33,7 @@ Record:
 
 - method, full URL, query parameters, status, and initiator
 - request headers and body shape, with secret values redacted
-- response content type, size, top-level shape, and one non-secret canary value
+- response content type, size, top-level shape, and two non-secret UI canaries
 - whether cookies, authorization headers, CSRF tokens, or request signatures exist
 
 If a HAR is available, run:
@@ -46,7 +47,9 @@ available browser tool hides bodies, loses events on navigation, or exposes
 multiple ways to access the logged-in session.
 
 **Complete when:** at least one captured request can plausibly account for the
-exact target result. A rendered page or DOM selector is not this evidence.
+exact target result, and two UI canaries have been saved for later fidelity
+checks when the UI exposes two. A rendered page or DOM selector is not request
+evidence.
 
 ## 3. Replay the request outside the UI
 
@@ -86,11 +89,12 @@ needed for the user's operation has a known source.
 
 ## 5. Prove fidelity
 
-Choose a fresh item not used during discovery and compare the UI with the direct
-response. Report exact response fields. Treat previews, summaries, search
-snippets, and list payloads as incomplete until a detail response proves
-otherwise. Preserve source data; format it rather than reconstructing missing
-text.
+Compare the direct response with the two UI canaries saved during Step 2; keep
+one canary out of endpoint-identification decisions. Perform this comparison
+without further UI navigation. Report exact response fields. Treat previews,
+summaries, search snippets, and list payloads as incomplete until a detail
+response proves otherwise. Preserve source data; format it rather than
+reconstructing missing text.
 
 For writes, use one reversible sample, inspect the response, and read it back
 through an independent endpoint. Separate discovery from any bulk run.

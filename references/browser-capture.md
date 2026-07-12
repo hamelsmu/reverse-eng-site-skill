@@ -30,7 +30,9 @@ and native-dialog mutations at the protocol layer.
 
 Scroll or click only to answer a capture hypothesis such as “which request loads
 page two?” A click sequence that merely completes the user's task produces no
-reusable interface.
+reusable interface. Once the target request is identified, end UI navigation;
+save two redacted UI canaries during this capture phase so later fidelity checks
+do not require returning to the interface.
 
 ## Auth acquisition ladder
 

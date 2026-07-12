@@ -19,7 +19,7 @@ recapture a changed request or refresh the authenticated session.
 
 | Operation | Method and endpoint | Inputs | Validation |
 |---|---|---|---|
-| OPERATION | METHOD REDACTED-ENDPOINT | INPUTS | CANARY |
+| OPERATION | METHOD REDACTED-ENDPOINT | INPUTS | TWO-CANARY RESULT |
 
 ## Commands
 
