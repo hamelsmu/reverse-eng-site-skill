@@ -46,6 +46,11 @@ python <skill-dir>/scripts/har_candidates.py capture.har
 
 Here and below, `<skill-dir>` means the directory containing this `SKILL.md`.
 
+Write `capture.har` to a private temporary directory outside the repository. It
+may contain unredacted cookies and tokens. Read the
+[Secret boundary](references/security-and-validation.md#secret-boundary) before
+storing it.
+
 Read [references/browser-capture.md](references/browser-capture.md) when the
 available browser tool hides bodies, loses events on navigation, or exposes
 multiple ways to access the logged-in session.
