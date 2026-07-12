@@ -4,10 +4,10 @@ Use this reference before saving captures, testing writes, or claiming fidelity.
 
 ## Secret boundary
 
-Treat cookies, bearer tokens, CSRF values, signed URLs, request signatures, and
-private response bodies as secrets. Keep raw captures temporary and outside the
-repository. Replace values with environment-variable lookups in runnable code.
-Run a secret scan over tracked files before handoff.
+Treat cookies, bearer tokens, CSRF values, signed URLs, token query parameters,
+request signatures, and private response bodies as secrets. Keep raw captures
+temporary and outside the repository. Replace values with environment-variable
+lookups in runnable code. Run a secret scan over tracked files before handoff.
 
 ## Permission boundary
 
@@ -23,7 +23,7 @@ For each sample, compare:
 - HTTP status and redirect chain
 - response byte length and content type
 - stable top-level keys and item count
-- a non-secret canary visible in the UI
+- the UI canary or canaries saved during Step 2
 - completeness indicators such as full body length, entitlement fields, or
   continuation cursors
 

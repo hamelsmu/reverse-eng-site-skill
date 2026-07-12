@@ -31,8 +31,8 @@ and native-dialog mutations at the protocol layer.
 Scroll or click only to answer a capture hypothesis such as “which request loads
 page two?” A click sequence that merely completes the user's task produces no
 reusable interface. Once the target request is identified, end UI navigation;
-save two redacted UI canaries during this capture phase so later fidelity checks
-do not require returning to the interface.
+save the redacted UI canaries required by Step 2 during this capture phase so
+later fidelity checks do not require returning to the interface.
 
 ## Auth acquisition ladder
 
@@ -58,8 +58,9 @@ data.
 
 ## Capture hygiene
 
-- Redact `Cookie`, `Authorization`, CSRF values, signed URLs, and token query
-  parameters before writing artifacts.
+- Redact artifacts according to the
+  [Secret boundary](security-and-validation.md#secret-boundary), including token
+  query parameters, before writing them.
 - Keep raw HAR files in a private temporary directory.
 - Record header names and value shapes when exact values are secret.
 - Avoid screenshots of cookie or token panels.

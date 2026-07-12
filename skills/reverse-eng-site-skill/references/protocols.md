@@ -1,7 +1,6 @@
 # Internal API protocol clues
 
-Read the section matching the captured traffic. Preserve the captured protocol
-for the first replay before simplifying it.
+Read the section matching the captured traffic.
 
 ## REST and JSON endpoints
 
@@ -39,6 +38,5 @@ and terminate intentionally.
 
 Vary ordinary headers before attributing a failure to bot protection. Record the
 specific changing signature, challenge cookie, device binding, or TLS/browser
-dependency. When direct HTTP is genuinely browser-bound, use authenticated
-in-browser `fetch` as the programmatic transport and keep DOM selectors out of
-the data path.
+dependency. When direct HTTP is genuinely browser-bound, apply the in-browser
+`fetch` fallback from Step 3.

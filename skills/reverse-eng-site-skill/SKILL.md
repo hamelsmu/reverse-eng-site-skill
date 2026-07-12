@@ -20,7 +20,9 @@ Write one observable operation in this form:
 Classify it as read-only or state-changing. For a state-changing operation,
 choose a reversible test object and keep bulk execution outside discovery.
 
-**Complete when:** the target result and the safe test action are explicit.
+**Complete when:** the operation is classified read-only or state-changing, the
+target result is explicit, and a state-changing operation has a reversible test
+action.
 
 ## 2. Capture one request
 
@@ -62,6 +64,9 @@ cookies, headers, and body exactly for the first replay. Use the browser's cooki
 store or authenticated request context programmatically; exhaust those paths
 before asking the user to copy a cookie.
 
+Read [references/browser-capture.md](references/browser-capture.md) for the
+ordered auth-acquisition ladder before asking the user for a cookie.
+
 Compare capture and replay using status, byte length, stable keys, item count,
 and the captured canary. When a browser-only anti-bot or signed request blocks
 standalone HTTP, replay with `fetch` inside the authenticated browser and record
@@ -92,6 +97,9 @@ needed for the user's operation has a known source.
 
 ## 5. Prove fidelity
 
+Read [references/security-and-validation.md](references/security-and-validation.md)
+before comparing samples or testing a write.
+
 Compare the direct response with the UI canary or canaries saved during Step 2,
 using the reserved holdout when two were available. Perform this comparison
 without further UI navigation. Report exact response fields. Treat previews,
@@ -100,7 +108,7 @@ response proves otherwise. Preserve source data; format it rather than
 reconstructing missing text.
 
 For writes, use one reversible sample, inspect the response, and read it back
-through an independent endpoint. Separate discovery from any bulk run.
+through an independent endpoint.
 
 **Complete when:** two controlled samples reproduce the expected result and the
 auth/no-auth difference is measured. For writes, the sample is also verified by
@@ -112,7 +120,7 @@ Implement the proven request with:
 
 - secrets from environment variables or a browser session, never source files
 - pagination with a tested stopping condition
-- timeouts, bounded retries, rate limiting, and useful error messages
+- timeouts, bounded retries, and rate limiting
 - explicit output formats that retain raw IDs and fields
 - a low-cost auth check and the failure classifications in the validation reference
 - dry-run or confirmation gates for state-changing and bulk operations
@@ -124,7 +132,8 @@ complete.
 
 **Complete when:** the client runs from a fresh process, secrets are absent from
 tracked files and logs, pagination terminates correctly, and failures identify
-the rediscovery point.
+the rediscovery point. State-changing and bulk operations have a dry-run or
+confirmation gate.
 
 ## 7. Package the site-specific skill
 
@@ -133,8 +142,9 @@ placeholder. Include the verified operations, auth acquisition, runnable
 examples, evidence date, and a repair path that starts by recapturing traffic.
 Keep site facts in that site skill; keep this meta-skill generic.
 
-**Complete when:** a fresh agent can run one read-only operation without UI
-clicking and can identify exactly how to recapture it if the site changes.
+**Complete when:** every template placeholder is replaced, a fresh agent can run
+one read-only operation without UI clicking, and can identify exactly how to
+recapture it if the site changes.
 
 ## Handoff
 
