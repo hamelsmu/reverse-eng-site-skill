@@ -20,6 +20,7 @@ SENSITIVE = {
     "cookie",
     "csrf",
     "jwt",
+    "key",
     "password",
     "refresh_token",
     "session",
@@ -37,9 +38,20 @@ STATIC_EXTENSIONS = {
 }
 
 
-def redact_url(url: str) -> str:
+def sensitive_name(name: str) -> bool:
+    lowered = name.lower()
+    return lowered in SENSITIVE or any(
+        piece in lowered
+        for piece in ("auth", "csrf", "token", "cookie", "password", "secret", "signature")
+    )
+
+
+def redact_url(url: str, *, show_params: bool = False) -> str:
     parts = urlsplit(url)
-    query = [(key, "<redacted>") for key, _ in parse_qsl(parts.query, keep_blank_values=True)]
+    query = [
+        (key, value if show_params and not sensitive_name(key) else "<redacted>")
+        for key, value in parse_qsl(parts.query, keep_blank_values=True)
+    ]
     return urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(query, safe="<>"), ""))
 
 
@@ -68,7 +80,9 @@ def response_shape(entry: dict[str, Any]) -> str:
     return type(value).__name__
 
 
-def rank_entry(entry: dict[str, Any], index: int) -> dict[str, Any]:
+def rank_entry(
+    entry: dict[str, Any], index: int, *, show_params: bool = False
+) -> dict[str, Any]:
     request = entry.get("request", {})
     response = entry.get("response", {})
     url = str(request.get("url", ""))
@@ -101,8 +115,7 @@ def rank_entry(entry: dict[str, Any], index: int) -> dict[str, Any]:
         reasons.append("static asset")
 
     auth_signals = sorted(
-        name for name in request_headers
-        if name in SENSITIVE or any(piece in name for piece in ("auth", "csrf", "token", "cookie", "signature"))
+        name for name in request_headers if sensitive_name(name)
     )
     if request.get("cookies"):
         auth_signals.append("cookie-jar")
@@ -111,7 +124,7 @@ def rank_entry(entry: dict[str, Any], index: int) -> dict[str, Any]:
         "index": index,
         "score": score,
         "method": method,
-        "url": redact_url(url),
+        "url": redact_url(url, show_params=show_params),
         "status": response.get("status"),
         "resource_type": resource_type or "unknown",
         "mime_type": mime or "unknown",
@@ -138,10 +151,18 @@ def main() -> int:
     parser.add_argument("har", type=Path)
     parser.add_argument("--min-score", type=int, default=1)
     parser.add_argument("--json", action="store_true", help="emit JSON instead of a compact table")
+    parser.add_argument(
+        "--show-params",
+        action="store_true",
+        help="show non-sensitive query values; auth-like values remain redacted",
+    )
     args = parser.parse_args()
 
     try:
-        ranked = [rank_entry(entry, index) for index, entry in enumerate(load_entries(args.har))]
+        ranked = [
+            rank_entry(entry, index, show_params=args.show_params)
+            for index, entry in enumerate(load_entries(args.har))
+        ]
     except ValueError as exc:
         print(str(exc), file=sys.stderr)
         return 2

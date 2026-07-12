@@ -36,6 +36,11 @@ class HarCandidatesTest(unittest.TestCase):
         self.assertEqual(result["response_shape"], "list[1]")
         self.assertIn("cookie", result["auth_signals"])
 
+        shown = har_candidates.rank_entry(entry, 0, show_params=True)
+        self.assertIn("limit=10", shown["url"])
+        self.assertIn("token=<redacted>", shown["url"])
+        self.assertNotIn("secret", json.dumps(shown))
+
     def test_penalizes_static_assets(self) -> None:
         entry = {
             "_resourceType": "image",

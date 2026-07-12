@@ -42,14 +42,17 @@ If a HAR is available, run:
 python <skill-dir>/scripts/har_candidates.py capture.har
 ```
 
+Here and below, `<skill-dir>` means the directory containing this `SKILL.md`.
+
 Read [references/browser-capture.md](references/browser-capture.md) when the
 available browser tool hides bodies, loses events on navigation, or exposes
 multiple ways to access the logged-in session.
 
 **Complete when:** at least one captured request can plausibly account for the
-exact target result, and two UI canaries have been saved for later fidelity
-checks when the UI exposes two. A rendered page or DOM selector is not request
-evidence.
+exact target result and at least one UI canary has been saved. When the UI
+exposes two, reserve one as a fidelity holdout and do not use it to select the
+endpoint. Record when only one canary exists. A rendered page or DOM selector is
+not request evidence.
 
 ## 3. Replay the request outside the UI
 
@@ -89,8 +92,8 @@ needed for the user's operation has a known source.
 
 ## 5. Prove fidelity
 
-Compare the direct response with the two UI canaries saved during Step 2; keep
-one canary out of endpoint-identification decisions. Perform this comparison
+Compare the direct response with the UI canary or canaries saved during Step 2,
+using the reserved holdout when two were available. Perform this comparison
 without further UI navigation. Report exact response fields. Treat previews,
 summaries, search snippets, and list payloads as incomplete until a detail
 response proves otherwise. Preserve source data; format it rather than
@@ -111,7 +114,7 @@ Implement the proven request with:
 - pagination with a tested stopping condition
 - timeouts, bounded retries, rate limiting, and useful error messages
 - explicit output formats that retain raw IDs and fields
-- a low-cost auth check and diagnostics for 401, 403, 409, and schema drift
+- a low-cost auth check and the failure classifications in the validation reference
 - dry-run or confirmation gates for state-changing and bulk operations
 
 Keep capture artifacts out of version control until they are sanitized. Read

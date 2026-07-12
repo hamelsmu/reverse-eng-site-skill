@@ -51,6 +51,11 @@ Use the existing authenticated session without exposing secret values:
 the browser from attaching the cookie or protocol-level tooling from observing
 cookie metadata. Record cookie names and scopes in notes, not values.
 
+When returning an in-browser `fetch` response, write the body to a file or a
+page-scoped variable and read it in bounded chunks. Small return channels such
+as the document title or one DOM attribute can truncate silently and corrupt
+data.
+
 ## Capture hygiene
 
 - Redact `Cookie`, `Authorization`, CSRF values, signed URLs, and token query
