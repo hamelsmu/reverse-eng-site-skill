@@ -23,13 +23,3 @@ Use $reverse-eng-site-skill to discover and validate the internal API for <site>
 ```
 
 Start with a signed-in browser session that can capture network requests. The skill uses one UI action to find the request, then stops clicking and moves to direct HTTP. It checks the response against the site before packaging a reusable client or site-specific skill.
-
-## HAR helper
-
-From the installed skill directory:
-
-```bash
-python scripts/har_candidates.py capture.har
-```
-
-Add `--show-params` to display non-sensitive query values. Authentication fields stay redacted.
