@@ -36,14 +36,21 @@ later fidelity checks do not require returning to the interface.
 
 ## Auth acquisition ladder
 
-Use the existing authenticated session without exposing secret values:
+Use the site-specific client's documented refresh procedure if it is already
+available and authorized. Keep its account and credential store scoped to the
+task. Verify the refreshed session with a read-only request before resuming.
+
+If there is no working refresh procedure, use the existing authenticated
+session without exposing secret values. Choose only methods allowed by the
+current browser and workspace. Respect access denials across interfaces.
 
 1. Replay with `fetch(..., {credentials: "include"})` inside the page.
 2. Use the browser tool's cookies, storage, network, or authenticated request
    APIs.
 3. Copy a captured request as cURL and replace secret values with environment
    variables before saving it.
-4. Read the browser profile only when the toolchain can decrypt it safely.
+4. Use a browser profile only through a documented method that is permitted
+   for this session.
 5. Ask the user for manual extraction only after recording why each available
    programmatic path failed.
 
